@@ -39,8 +39,10 @@ struct MenuView: View {
             }
             Rectangle().fill(.line).frame(height: 1)
             VStack(spacing: 0) {
-                ForEach(filter.rates.sorted { $0.value > $1.value }.prefix(5), id: \.key) { app, _ in
-                    AppRow(filter: filter, app: app)
+                // Rows keep their place as the ranking changes. Each new row makes an `NSSwitch`, and each one leaks
+                // AppKit dependency records that this panel keeps for the life of the app.
+                ForEach(Array(filter.rates.sorted { $0.value > $1.value }.prefix(5).enumerated()), id: \.offset) { _, entry in
+                    AppRow(filter: filter, app: entry.key)
                 }
             }
             Rectangle().fill(.line).frame(height: 1)
