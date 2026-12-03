@@ -407,20 +407,23 @@ struct AppRow: View {
                 }
                 .animation(.easeOut(duration: 0.6), value: current)
             }
-            // `unknown` cannot have a rule, because many processes share it.
-            if app != Config.unknownApp {
-                Toggle(
-                    "Allow",
-                    isOn: Binding(
-                        get: { on },
-                        set: { allow in filter.update { $0.setAction(allow ? .allow : .block, for: app) } }
-                    )
+            // `unknown` cannot have a rule, because many processes share it. Its switch is hidden, not removed, so a
+            // menu panel row that changes app keeps its `NSSwitch`. Each new one leaks AppKit dependency records.
+            let unknown = app == Config.unknownApp
+            Toggle(
+                "Allow",
+                isOn: Binding(
+                    get: { on },
+                    set: { allow in filter.update { $0.setAction(allow ? .allow : .block, for: app) } }
                 )
-                .toggleStyle(.switch)
-                .labelsHidden()
-                .tint(.allow)
-                .held()
-            }
+            )
+            .toggleStyle(.switch)
+            .labelsHidden()
+            .tint(.allow)
+            .held()
+            .opacity(unknown ? 0 : 1)
+            .disabled(unknown)
+            .accessibilityHidden(unknown)
         }
         .appRowStyle(selected: selected)
     }
